@@ -1,79 +1,108 @@
-# Cloud-Security
-  # ☁️ 100 Days of AWS Cloud Security
+# 100 Days of AWS Cloud Security
 
-Welcome to my first hands-on project exploring real-world scenarios in cloud computing security! This beginner-level journey spans 100 days of learning and experimentation with AWS services, focusing on foundational security practices.
-
----
-
-## 🚀 Project Goals
-- Understand and apply core cloud security principles
-- Gain practical experience with key AWS services such as:
-  - EC2 (Elastic Compute Cloud)
-  - S3 (Simple Storage Service)
-  - IAM (Identity and Access Management)
-  - VPC (Virtual Private Cloud)
-- Build a solid foundation for advanced cloud security concepts
+A hands-on learning project documenting real-world AWS security configurations, experiments, and findings — built from the ground up as a beginner navigating cloud security in practice.
 
 ---
 
-## 📌 Why AWS?
-I've chosen **Amazon Web Services (AWS)** because:
-- It’s the most widely used cloud platform globally
-- It offers strong security tools and resources
-- It has high demand in the job market  
-> *(Azure and GCP are excellent too, but AWS is my launchpad for learning.)*
+## Project Goals
+
+- Apply core cloud security principles in a live AWS environment
+- Build practical experience with IAM, S3, EC2, CloudTrail, CloudWatch, and SNS
+- Document findings honestly, including mistakes and realizations along the way
+- Simulate real-world CloudSec scenarios to develop security intuition
 
 ---
 
-## 🔧 Technologies Used
+## What I've Covered So Far
+
+### AWS Account & S3 Setup
+- Created an AWS Free Tier account and configured root account security
+- Created an S3 bucket with versioning enabled and public access blocked
+- Learned how bucket policies apply only to objects owned by the same account — cross-account access requires ACLs or ownership controls
+- Enabled S3 Server Access Logging to audit bucket activity (requester, action, timestamp, response)
+
+See: [Getting Started Guide](docs/getting-started.md)
+
+---
+
+### IAM Users & Policies
+- Created an IAM user (`junior-analyst`) with MFA enabled
+- Explored all three IAM policy types:
+
+| Type | Description |
+|------|-------------|
+| Managed Policies | Pre-built by AWS or user-defined (e.g., `AmazonS3FullAccess`) |
+| Inline Policies | Embedded directly into a user, group, or role |
+| Permission Boundaries | Caps the maximum permissions a role can have |
+
+- Used the **IAM Policy Simulator** to test `AmazonS3FullAccess`:
+  - S3 actions (`ListBucket`, `GetObject`, `PutObject`, etc.) — **Allowed**
+  - AWS Config actions — **Denied** (implicit denial, no matching policy)
+- Key takeaway: policies are action-specific; no cross-service access is inherited
+
+See: [Getting Started Guide — IAM Deep Dive](docs/getting-started.md#-deep-dive-iam-policies-in-aws)
+
+---
+
+### EC2 Instance Launch
+- Launched a Free Tier EC2 instance (Amazon Linux 2023, `t2.micro`)
+- Configured a security group with SSH access (port 22)
+
+---
+
+### Security Monitoring with CloudTrail & SNS
+- Enabled CloudTrail to log all management events (read + write)
+- Created a CloudWatch metric filter to detect root account activity:
+  ```json
+  { $.userIdentity.type = "Root" && $.userIdentity.invokedBy NOT EXISTS }
+  ```
+- Connected the filter to an SNS topic with email alerts — tested and confirmed alert delivery on root login
+
+See: [Security Monitoring Guide](docs/security-monitoring.md)
+
+---
+
+### S3 Lifecycle Rules for Log Management
+Configured lifecycle rules across all log buckets to automate storage hygiene:
+
+| Log Type | Glacier Transition | Deletion |
+|----------|--------------------|----------|
+| CloudTrail Logs | After 30 days | After 180 days |
+| S3 Server Access Logs | — | After 60 days |
+| SNS Root Alerts | After 7 days | After 90 days |
+
+---
+
+## Progress Tracker
+
+| Week | Topic | Status |
+|------|-------|--------|
+| 1 | AWS account setup, EC2 launch, IAM basics | Completed |
+| 2 | S3 bucket configuration, public access, versioning | Completed |
+| 3 | IAM policies, policy simulator, cross-account S3 behavior | Completed |
+| 4 | S3 Server Access Logging, CloudTrail, SNS alerting, lifecycle rules | Completed |
+| 5+ | VPC, Security Groups, advanced monitoring | Upcoming |
+
+---
+
+## Technologies Used
+
 - AWS Console & CLI
-- EC2, S3, IAM, VPC
-- Basic Networking & Security Groups
+- IAM, S3, EC2, CloudTrail, CloudWatch, SNS
+- Basic networking and security groups
 - Git & GitHub for version control
 
 ---
 
-## 📅 Progress Tracker
-| Week | Task Description | Status |
-|-----|------------------|--------|
-| 1   | Set up AWS account, launch first EC2 instance, & review IAM basics | ✅ Completed |
-| 2   | Configure Security Group rules | 🔄 In Progress |
-| 3   |  | ⏳ Upcoming |
-| ... | ... | ... |
+## Project Background
 
-> *(This table will be updated daily as the project progresses.)*
+This project grew out of the **Cohort 2 Cloud Computing Training** with [@3MTTNigeria](https://twitter.com/3MTTNigeria), organized by [@NITDANigeria](https://twitter.com/NITDANigeria). The goal is to turn theory into practice through honest, documented experimentation.
+
+This is a beginner-level project — expect learning-by-doing, not perfection. Suggestions and constructive feedback are welcome.
 
 ---
 
-## 📖 Table of Contents
-- [Project Goals](#project-goals)
-- [Why AWS?](#why-aws)
-- [Technologies Used](#technologies-used)
-- [Progress Tracker](#progress-tracker)
-- [Important Note](#important-note)
-- [Connect](#connect)
+## Docs
 
----
-
-## 🔰 Important Note
-This is a beginner-level project. Expect a learning-by-doing approach—not perfection. I’m documenting each step honestly, and I welcome suggestions, constructive criticism, and insights from the community.
-
----
-
-## 🎓 Personal Motivation
-
-I embarked on this project to sharpen the skills I gained during the **Cohort 2 Cloud Computing Training** with [@3MTTNigeria](https://twitter.com/3MTTNigeria). A huge shoutout to [@NITDANigeria](https://twitter.com/NITDANigeria) for organizing and making such impactful learning possible.
-
-This hands-on journey will help me:
-- Translate theory into practice
-- Simulate real-world Cloud Security (CloudSec) scenarios
-- Build confidence in deploying secure and scalable solutions on AWS
-
-It’s not just a technical exercise—it’s my path to mastery through practice and perseverance.
-
----
-
-## 🗣️ Connect
-Feel free to open an issue, start a discussion, or drop your thoughts. Let’s learn and grow together in cloud security!
-
-[Getting Started Guide](docs/getting-started.md)
+- [Getting Started Guide](docs/getting-started.md)
+- [Security Monitoring Guide](docs/security-monitoring.md)
